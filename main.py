@@ -1,44 +1,44 @@
 import arcade
-from arcade.gui import UIFlatButton, UIAnchorLayout
+from arcade.gui import UIFlatButton, UIAnchorLayout, UIBoxLayout
 
-# Размеры окна
 SCREEN_WIDTH = 800
 SCREEN_HEIGHT = 600
 SCREEN_TITLE = "Невероятный шутан"
 
 arcade.load_font("resources/fonts/Metroplex Shadow.ttf")
+
 button_style = {
     "normal": UIFlatButton.UIStyle(
-        font_name = ("Metroplex Shadow", 'arial'),
-        font_size = 18,
-        font_color = arcade.color.BLACK,
-        bg = (38, 70, 83, 255),
-        border = (42, 157, 143, 255),
-        border_width = 2,
+        font_name=("Metroplex Shadow", "arial"),
+        font_size=30,
+        font_color=arcade.color.BLACK,
+        bg=(169, 170, 174, 255),
+        border=(56, 62, 66, 255),
+        border_width=3,
     ),
     "hover": UIFlatButton.UIStyle(
-        font_name = ("Metroplex Shadow", 'arial'),
-        font_size = 18,
-        font_color = arcade.color.WHITE,
-        bg = (38, 70, 83, 255),
-        border = (42, 157, 143, 255),
-        border_width = 2,
+        font_name=("Metroplex Shadow", "arial"),
+        font_size=31,
+        font_color=arcade.color.WHITE,
+        bg=(169, 170, 174, 255),
+        border=(42, 157, 143, 255),
+        border_width=3,
     ),
     "press": UIFlatButton.UIStyle(
-        font_name = ("Metroplex Shadow", 'arial'),
-        font_size = 18,
-        font_color = arcade.color.BLUE_SAPPHIRE,
-        bg = (38, 70, 83, 255),
-        border = (42, 157, 143, 255),
-        border_width = 2,
+        font_name=("Metroplex Shadow", "arial"),
+        font_size=30,
+        font_color=arcade.color.BLACK,
+        bg=(169, 170, 174, 255),
+        border=(42, 157, 143, 255),
+        border_width=3,
     ),
     "disabled": UIFlatButton.UIStyle(
-        font_name = ("Metroplex Shadow", 'arial'),
-        font_size = 18,
-        font_color = arcade.color.GRAY,
-        bg = (38, 70, 83, 255),
-        border = (42, 157, 143, 255),
-        border_width = 2,
+        font_name=("Metroplex Shadow", "arial"),
+        font_size=30,
+        font_color=arcade.color.GRAY,
+        bg=(169, 170, 174, 255),
+        border=(42, 157, 143, 255),
+        border_width=3,
     ),
 }
 
@@ -47,35 +47,88 @@ class Shutan(arcade.Window):
     def __init__(self, width, height, title):
         super().__init__(width, height, title)
         arcade.set_background_color(arcade.color.BLACK)
-        self.ui = arcade.gui.UIManager()
-        self.ui.enable()
-        start_button = arcade.gui.UIFlatButton(text="Start", width=200, style=button_style)
-        anchor = UIAnchorLayout()
-        anchor.add(start_button)
-        self.ui.add(anchor)
 
-    def setup(self):
+
+class MenuView(arcade.View):
+    def __init__(self, window: Shutan):
+        super().__init__(window)
+        self.window_ref = window
+
+        # Один менеджер UI на этот View
+        self.ui = arcade.gui.UIManager()
+
+        start_button = UIFlatButton(text="Начать игру", width=200, style=button_style)
+        settings_button = UIFlatButton(text="Настройки", width=200, style=button_style)
+        exit_button = UIFlatButton(text="Выход", width=200, style=button_style)
+
+        start_button.on_click = self.on_click_start
+        settings_button.on_click = self.on_click_settings
+        exit_button.on_click = self.on_click_exit
+
+        self.v_box = UIBoxLayout(space_between=20)
+        self.v_box.add(start_button)
+        self.v_box.add(settings_button)
+        self.v_box.add(exit_button)
+
+        self.ui.add(
+            UIAnchorLayout(
+                anchor_x="center_x",
+                anchor_y="center_y",
+                child=self.v_box,
+            )
+        )
+
+    def on_click_start(self, event):
+        game_view = GameView(self.window_ref)
+        game_view.setup()
+        self.window_ref.show_view(game_view)
+
+    def on_click_settings(self, event):
         pass
+
+    def on_click_exit(self, event):
+        arcade.exit()
+
+    def on_show_view(self):
+        arcade.set_background_color(arcade.color.BLACK)
+        self.ui.enable()
+
+    def on_hide_view(self):
+        self.ui.disable()
+
     def on_draw(self):
-        """Этот метод отвечает за отрисовку содержимого окна"""
         self.clear()
         self.ui.draw()
 
 
-    def on_update(self, delta_time):
-        """Этот метод отвечает за обновление логики игры (анимации, взаимодействия и т. д.)"""
-        pass
-class MenuView(arcade.View):
-    def  __init__(self, window: Shutan):
+class GameView(arcade.View):
+    def __init__(self, window: Shutan):
         super().__init__(window)
-        self.manager = arcade.gui.UIManager()
-        start_button = arcade.gui.UIFlatButton(text="Начать игру", width=200, style=button_style)
-        settings_button = arcade.gui.UIFlatButton(text="Настройки", width=200, style=button_style)
-        exit_button = arcade.gui.UIFlatButton(text="Выход", width=200, style=button_style)
+        self.window_ref = window
+
+    def setup(self):
+        pass
+
+    def on_show_view(self):
+        arcade.set_background_color(arcade.color.AMAZON)
+
+    def on_draw(self):
+        self.clear()
+        arcade.draw_text(
+            "Игровая сцена", SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2,
+            arcade.color.WHITE, 40, anchor_x="center"
+        )
+
+    def on_key_press(self, key, modifiers):
+        if key == arcade.key.ESCAPE:
+            menu_view = MenuView(self.window_ref)
+            self.window_ref.show_view(menu_view)
+
 
 def main():
     game = Shutan(SCREEN_WIDTH, SCREEN_HEIGHT, SCREEN_TITLE)
-    game.setup()
+    menu_view = MenuView(game)
+    game.show_view(menu_view)
     arcade.run()
 
 
